@@ -37,6 +37,7 @@ type GameState = {
   history: string[]; // choice texts picked this run, newest last (context for dynamic events)
 
   start: (scenarioId: string) => void;
+  resume: (save: { scenarioId: string; day: number; slot: number; room: string; px: number; pz: number; stats: Stats; flags: string[] }) => void;
   beginDay: () => void; // closes the intro card, opens the day's opening dialogue
   move: (dir: Dir) => boolean; // one grid step; false if blocked
   face: (dir: Dir) => void;
@@ -126,6 +127,17 @@ export const useGame = create<GameState>((set, get) => ({
       screen: "intro", scenario: sc, day: 1, slot: 0, stats: { ...sc.startStats }, flags: [],
       room: sc.startRoom, px: sc.startX, pz: sc.startZ, facing: "down", moving: false,
       dialogue: null, phoneOpen: false, posted: [], myPosts: [], usedHotspots: [], talked: [], toasts: [], ending: null, history: [],
+    });
+  },
+
+  resume: (save) => {
+    const sc = getScenario(save.scenarioId);
+    if (!sc) return;
+    const validRoom = sc.rooms.some((r) => r.id === save.room) ? save.room : sc.startRoom;
+    set({
+      screen: "play", scenario: sc, day: save.day, slot: save.slot, stats: { ...save.stats }, flags: [...save.flags],
+      room: validRoom, px: save.px, pz: save.pz, facing: "down", moving: false,
+      dialogue: null, phoneOpen: false, posted: [], myPosts: [], usedHotspots: [], talked: [], toasts: [{ id: ++toastId, text: "Loaded cloud save" }], ending: null, history: [],
     });
   },
 

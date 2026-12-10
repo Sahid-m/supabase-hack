@@ -8,6 +8,7 @@ import { useGame, visibleChoices } from "@/lib/game/store";
 import type { Choice, DialogueNode } from "@/lib/game/types";
 import { isVoiceOn, speakLine, stopVoice, toggleVoice } from "@/lib/game/voice";
 import { vibrate } from "./meta";
+import { DialoguePortrait } from "./Portrait";
 import { useTypewriter } from "./useTypewriter";
 
 const CONTINUE: Choice = { text: "Continue" };
@@ -22,7 +23,8 @@ export function DialogueBox() {
 function Box({ node }: { node: DialogueNode }) {
   const flags = useGame((s) => s.flags);
   const choose = useGame((s) => s.choose);
-  const ceo = useGame((s) => s.scenario?.ceo ?? "You");
+  const scenario = useGame((s) => s.scenario);
+  const ceo = scenario?.ceo ?? "You";
   const { shown, done, skip } = useTypewriter(node.text, 75);
   const vis = visibleChoices(node.choices, flags);
   const choices = vis.length ? vis : [CONTINUE];
@@ -83,6 +85,12 @@ function Box({ node }: { node: DialogueNode }) {
   });
 
   const name = isYou ? ceo : node.speaker;
+  const speakerLook =
+    isYou || isThought
+      ? scenario?.look
+      : scenario?.rooms
+          .flatMap((r) => r.npcs)
+          .find((n) => n.name.toLowerCase() === node.speaker.toLowerCase() || node.speaker.toLowerCase().includes(n.name.toLowerCase()))?.look;
 
   return (
     <>
@@ -145,11 +153,22 @@ function Box({ node }: { node: DialogueNode }) {
           </div>
         )}
 
-        {/* text box */}
-        <div
-          onClick={() => !done && skip()}
-          className={`panel pointer-events-auto relative cursor-pointer px-4 pb-4 pt-6 a-up sm:px-6 sm:pt-7 ${isNews ? "!border-[#7f1d1d] !shadow-[0_5px_0_#7f1d1d]" : ""}`}
-        >
+        {/* text box + portrait */}
+        <div className="flex items-end gap-2.5 sm:gap-3">
+          {node.speaker !== "Narrator" && (
+            <DialoguePortrait
+              speaker={name}
+              look={speakerLook}
+              talking={!done}
+              isNews={isNews}
+              isCall={isCall}
+              isThought={isThought}
+            />
+          )}
+          <div
+            onClick={() => !done && skip()}
+            className={`panel pointer-events-auto relative flex-1 cursor-pointer px-4 pb-4 pt-6 a-up sm:px-6 sm:pt-7 ${isNews ? "!border-[#7f1d1d] !shadow-[0_5px_0_#7f1d1d]" : ""}`}
+          >
           {/* name plate */}
           {isNews ? (
             <div className="absolute -top-5 left-3 right-3 flex h-9 items-stretch overflow-hidden rounded-lg border-[3px] border-[#7f1d1d] bg-[#dc2626] text-white shadow-[0_3px_0_#7f1d1d] sm:left-5 sm:right-auto sm:w-96">
@@ -204,6 +223,7 @@ function Box({ node }: { node: DialogueNode }) {
           {done && choices.length === 1 && choices[0] === CONTINUE && (
             <span className="a-bob absolute bottom-2 right-4 text-sm text-[#ff5a3d]">▼</span>
           )}
+          </div>
         </div>
       </div>
     </div>

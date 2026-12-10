@@ -205,16 +205,41 @@ function Model({ p, theme, light }: { p: Prop; theme: Theme; light: boolean }) {
         </>
       );
     }
-    case "window":
+    case "window": {
+      const mullions = Math.max(1, Math.round(W) - 1);
       return (
-        <group position={[0, 0, -D / 2 + 0.06]}>
-          <B p={[0, 1.25, 0]} s={[W * 0.86, 0.8, 0.06]} c="#f2f2f2" />
-          <B p={[0, 1.25, 0.03]} s={[W * 0.78, 0.72, 0.01]} c="#9fd3ff" e="#bfe5ff" ei={0.7} r={0.1} shadow={false} />
-          <B p={[0, 1.25, 0.04]} s={[0.04, 0.72, 0.01]} c="#f2f2f2" shadow={false} />
-          <B p={[0, 1.25, 0.04]} s={[W * 0.78, 0.04, 0.01]} c="#f2f2f2" shadow={false} />
-          <B p={[0, 0.83, 0.06]} s={[W * 0.9, 0.04, 0.12]} c="#e8e8e8" />
+        <group position={[0, 0, -D / 2 - 0.1]}>
+          {/* Window sill & architectural frame seated in the back-wall aperture (y = 0.92..1.82) */}
+          <B p={[0, 0.92, 0.02]} s={[W, 0.05, 0.28]} c="#f0efe9" r={0.5} shadow={false} />
+          <B p={[0, 1.81, 0]} s={[W, 0.05, 0.22]} c="#f0efe9" r={0.5} shadow={false} />
+          <B p={[-W / 2 + 0.04, 1.365, 0]} s={[0.08, 0.9, 0.22]} c="#f0efe9" r={0.5} shadow={false} />
+          <B p={[W / 2 - 0.04, 1.365, 0]} s={[0.08, 0.9, 0.22]} c="#f0efe9" r={0.5} shadow={false} />
+          {/* Slender mullions */}
+          {Array.from({ length: mullions }, (_, i) => (
+            <B
+              key={i}
+              p={[((i + 1) / (mullions + 1) - 0.5) * (W - 0.16), 1.365, 0]}
+              s={[0.04, 0.86, 0.08]}
+              c="#e8e8e6"
+              shadow={false}
+            />
+          ))}
+          <B p={[0, 1.4, 0]} s={[W - 0.14, 0.035, 0.06]} c="#e8e8e6" shadow={false} />
+          {/* Translucent glass pane showing the open campus outside */}
+          <mesh position={[0, 1.365, 0]}>
+            <planeGeometry args={[W - 0.12, 0.86]} />
+            <meshStandardMaterial
+              color="#c8ebff"
+              transparent
+              opacity={0.2}
+              roughness={0.08}
+              metalness={0.22}
+              depthWrite={false}
+            />
+          </mesh>
         </group>
       );
+    }
     case "rug": {
       const col = p.color ?? theme.accent;
       return (
@@ -331,7 +356,7 @@ export function Props({ props, theme }: { props: Prop[]; theme: Theme }) {
     <>
       {props.map((p, i) => {
         const f = footprint(p);
-        const light = p.kind === "lamp" && lamps++ < 3;
+        const light = p.kind === "lamp" && lamps++ < 1;
         return (
           <group key={i} position={[p.x + (f.w - 1) / 2, 0, p.z + (f.d - 1) / 2]} rotation={[0, -(p.rot ?? 0) * (Math.PI / 2), 0]}>
             <Model p={p} theme={theme} light={light} />

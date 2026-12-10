@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import ChaosDirector from "@/components/game/ChaosDirector";
+import { CloudSaveSync } from "@/components/game/CloudSaveSync";
 import { GameUI } from "@/components/game/ui/GameUI";
 import { useGameAudio } from "@/components/game/useGameAudio";
 import { useGame } from "@/lib/game/store";
@@ -15,6 +16,7 @@ export function GameClient() {
     <div className="fixed inset-0 overflow-hidden bg-[#0b0d12] text-white select-none touch-none">
       {(screen === "play" || screen === "intro") && <World />}
       <ChaosDirector />
+      <CloudSaveSync />
       <GameUI />
     </div>
   );
