@@ -9,8 +9,8 @@ const defaultUrl = process.env.VERCEL_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: "Supabase Hack · Live Wall",
-  description: "A realtime wall built with Supabase and Next.js",
+  title: "Live like a CEO",
+  description: "A 2.5D satirical CEO simulator. Every scandal, your call.",
 };
 
 const geistSans = Geist({
