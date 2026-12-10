@@ -526,10 +526,10 @@ function Clouds({ cx, theme }: { cx: number; theme: TimeTheme }) {
   const clouds = useMemo(
     () => [
       // Distant horizon-layer clouds (framed right above the campus skyline)
-      { x: -18, y: 3.9, z: -31, s: 1.35, speed: 0.36 },
-      { x: -4, y: 4.3, z: -33, s: 1.55, speed: 0.28 },
-      { x: 11, y: 3.7, z: -30, s: 1.25, speed: 0.42 },
-      { x: 24, y: 4.1, z: -34, s: 1.45, speed: 0.31 },
+      { x: -18, y: 3.4, z: -31, s: 1.35, speed: 0.36 },
+      { x: -4, y: 3.8, z: -33, s: 1.55, speed: 0.28 },
+      { x: 11, y: 3.3, z: -30, s: 1.25, speed: 0.42 },
+      { x: 24, y: 3.7, z: -34, s: 1.45, speed: 0.31 },
       // High overhead clouds (y = 14..18)
       { x: -12, y: 14.8, z: -12, s: 1.8, speed: 0.48 },
       { x: 6, y: 16.4, z: -6, s: 2.0, speed: 0.35 },
@@ -569,27 +569,31 @@ function Clouds({ cx, theme }: { cx: number; theme: TimeTheme }) {
   );
 }
 
-function CelestialSky({ cx, slot, theme }: { cx: number; slot: number; theme: TimeTheme }) {
+function CelestialSky({ cx, cz, slot, theme }: { cx: number; cz: number; slot: number; theme: TimeTheme }) {
   const skyTex = useMemo(() => createSkyTexture(theme), [theme]);
   useEffect(() => () => skyTex.dispose(), [skyTex]);
 
   const starRefs = useRef<(Mesh | null)[]>([]);
+  const skyZ = cz - 42.5;
+  const starZ = cz - 41.5;
+  const bodyZ = cz - 41.0;
+
   const stars = useMemo(
     () => [
-      [-22, 4.4, -36],
-      [-17, 3.6, -36],
-      [-13, 4.9, -36],
-      [-7, 3.8, -36],
-      [-2, 4.7, -36],
-      [3, 3.5, -36],
-      [8, 4.6, -36],
-      [13, 3.9, -36],
-      [18, 4.8, -36],
-      [23, 3.7, -36],
-      [-19, 5.2, -36],
-      [1, 5.1, -36],
-      [15, 5.0, -36],
-      [-5, 4.3, -36],
+      [-22, 3.8],
+      [-17, 3.0],
+      [-13, 4.2],
+      [-7, 3.3],
+      [-2, 4.1],
+      [3, 2.9],
+      [8, 4.0],
+      [13, 3.4],
+      [18, 4.3],
+      [23, 3.1],
+      [-19, 4.4],
+      [1, 4.3],
+      [15, 4.2],
+      [-5, 3.7],
     ],
     [],
   );
@@ -605,18 +609,18 @@ function CelestialSky({ cx, slot, theme }: { cx: number; slot: number; theme: Ti
 
   const sunPos: [number, number, number] =
     slot === 0
-      ? [cx - 14, 3.6, -35.5]
+      ? [cx - 14, 3.35, bodyZ]
       : slot === 1
-        ? [cx + 5, 4.2, -35.5]
+        ? [cx + 5, 3.55, bodyZ]
         : slot === 2
-          ? [cx + 13, 2.7, -35.5]
-          : [cx - 11, 3.8, -35.5];
+          ? [cx + 13, 2.4, bodyZ]
+          : [cx - 11, 3.35, bodyZ];
 
   return (
     <>
-      {/* Painted horizon sky backdrop */}
-      <mesh position={[cx, 6.5, -37.5]}>
-        <planeGeometry args={[120, 24]} />
+      {/* Painted horizon sky backdrop behind the 80x80 ground edge */}
+      <mesh position={[cx, 4.2, skyZ]}>
+        <planeGeometry args={[140, 10]} />
         <meshBasicMaterial map={skyTex} fog={false} depthWrite={false} />
       </mesh>
 
@@ -658,13 +662,13 @@ function CelestialSky({ cx, slot, theme }: { cx: number; slot: number; theme: Ti
 
       {/* Twinkling stars at night */}
       {theme.isNight &&
-        stars.map(([sx, sy, sz], i) => (
+        stars.map(([sx, sy], i) => (
           <mesh
             key={i}
             ref={(el) => {
               starRefs.current[i] = el;
             }}
-            position={[cx + sx, sy, sz]}
+            position={[cx + sx, sy, starZ]}
           >
             <octahedronGeometry args={[i % 3 === 0 ? 0.11 : 0.075, 0]} />
             <meshBasicMaterial color="#fff9df" transparent opacity={0.85} fog={false} />
@@ -746,12 +750,12 @@ export function CampusBackdrop({ room, slot }: { room: Room; slot: number }) {
   return (
     <group>
       {/* Sky backdrop, sun/moon, stars & drifting clouds */}
-      <CelestialSky cx={cx} slot={slot} theme={theme} />
+      <CelestialSky cx={cx} cz={cz} slot={slot} theme={theme} />
       <Clouds cx={cx} theme={theme} />
 
-      {/* Expansive 84x84 lush Silicon Valley campus lawn */}
+      {/* Expansive 80x80 lush Silicon Valley campus lawn */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[cx, -0.06, cz]} receiveShadow>
-        <planeGeometry args={[84, 84]} />
+        <planeGeometry args={[80, 80]} />
         <meshStandardMaterial map={grassTex} roughness={0.94} />
       </mesh>
 
@@ -935,9 +939,9 @@ export function CampusBackdrop({ room, slot }: { room: Room; slot: number }) {
       />
 
       {/* Distant Santa Cruz / Palo Alto rolling foothills fading into horizon fog */}
-      <S p={[cx - 20, -1.8, -31]} rad={[15, 4.4, 7]} c={theme.hillColor} r={0.95} shadow={false} />
-      <S p={[cx - 2, -2.0, -32.5]} rad={[18, 4.8, 7.5]} c={shadeHex(theme.hillColor, 0.06)} r={0.95} shadow={false} />
-      <S p={[cx + 18, -1.7, -31]} rad={[16, 4.5, 7]} c={shadeHex(theme.hillColor, -0.05)} r={0.95} shadow={false} />
+      <S p={[cx - 20, -2.2, -31]} rad={[15, 3.9, 6.5]} c={theme.hillColor} r={0.95} shadow={false} />
+      <S p={[cx - 2, -2.3, -32.5]} rad={[18, 4.1, 7.0]} c={shadeHex(theme.hillColor, 0.06)} r={0.95} shadow={false} />
+      <S p={[cx + 18, -2.1, -31]} rad={[16, 3.9, 6.5]} c={shadeHex(theme.hillColor, -0.05)} r={0.95} shadow={false} />
     </group>
   );
 }
