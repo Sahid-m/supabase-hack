@@ -1,55 +1,70 @@
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
+import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { createClient } from "@/lib/supabase/server";
+import { Database, HardDrive, Radio, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
+const features = [
+  { icon: ShieldCheck, title: "Google Auth", desc: "One-click sign-in with Supabase Auth and secure cookie sessions." },
+  { icon: Database, title: "Postgres + RLS", desc: "Row Level Security means users can only change their own data." },
+  { icon: Radio, title: "Realtime", desc: "Database changes stream to every connected browser instantly." },
+  { icon: HardDrive, title: "Storage", desc: "Image uploads go to a Supabase bucket with per-user folders." },
+];
+
+async function HeroCta() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims ? (
+    <Button asChild size="lg">
+      <Link href="/demo">Open the Live Wall</Link>
+    </Button>
+  ) : (
+    <>
+      <GoogleSignInButton size="lg" />
+      <Button asChild size="lg" variant="ghost">
+        <Link href="/demo">Just look around</Link>
+      </Button>
+    </>
+  );
+}
+
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center">
-      <div className="flex-1 w-full flex flex-col gap-20 items-center">
-        <nav className="w-full flex justify-center border-b border-b-foreground/10 h-16">
-          <div className="w-full max-w-5xl flex justify-between items-center p-3 px-5 text-sm">
-            <div className="flex gap-5 items-center font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <Link href="/demo" className="underline">Live Wall demo</Link>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex-1 flex flex-col gap-20 max-w-5xl p-5">
-          <Hero />
-          <main className="flex-1 flex flex-col gap-6 px-4">
-            <h2 className="font-medium text-xl mb-4">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
-        </div>
-
-        <footer className="w-full flex items-center justify-center border-t mx-auto text-center text-xs gap-8 py-16">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
+    <main className="min-h-screen flex flex-col">
+      <SiteHeader />
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-emerald-500/15 via-transparent to-transparent" />
+        <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-5 py-24 text-center">
+          <span className="rounded-full border px-3 py-1 text-xs text-muted-foreground">
+            Built with Supabase + Next.js on Vercel
+          </span>
+          <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
+            A realtime wall, <span className="text-emerald-500">live in seconds</span>
+          </h1>
+          <p className="max-w-xl text-lg text-muted-foreground">
+            Sign in with Google, post a message or a photo, and watch it appear for everyone at once.
           </p>
-          <ThemeSwitcher />
-        </footer>
-      </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Suspense fallback={<div className="h-10" />}>
+              <HeroCta />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto grid w-full max-w-5xl gap-4 px-5 pb-24 sm:grid-cols-2 lg:grid-cols-4">
+        {features.map(({ icon: Icon, title, desc }) => (
+          <div key={title} className="rounded-xl border bg-card p-5 transition-colors hover:border-emerald-500/50">
+            <Icon className="mb-3 size-6 text-emerald-500" />
+            <h3 className="font-semibold">{title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+          </div>
+        ))}
+      </section>
+      <footer className="mt-auto border-t py-8 text-center text-xs text-muted-foreground">
+        Powered by Supabase and Vercel
+      </footer>
     </main>
   );
 }
