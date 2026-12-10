@@ -44,3 +44,7 @@ next-env.d.ts
 # local automation
 /.signup-automation
 .env*
+
+# supabase cli cache
+supabase/.temp
+supabase/.branches
